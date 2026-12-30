@@ -831,6 +831,16 @@
    "changeable": 1
   },
   {
+   "key": "69色TVBox插件",
+   "name": "69色TVBox插件",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/69%E8%89%B2TVBox%E6%8F%92%E4%BB%B6.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "6v",
    "name": "6v",
    "type": 3,
@@ -1115,6 +1125,16 @@
    "name": "91电视直播",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/91%E7%94%B5%E8%A7%86%E7%9B%B4%E6%92%AD.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "91短剧TVBox插件",
+   "name": "91短剧TVBox插件",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/91%E7%9F%AD%E5%89%A7TVBox%E6%8F%92%E4%BB%B6.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -5681,6 +5701,16 @@
    "changeable": 1
   },
   {
+   "key": "hanime1",
+   "name": "hanime1",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/hanime1.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "hanjubashi",
    "name": "hanjubashi",
    "type": 3,
@@ -8211,6 +8241,16 @@
    "changeable": 1
   },
   {
+   "key": "youav3",
+   "name": "youav3",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/youav3.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "youguanxf",
    "name": "youguanxf",
    "type": 3,
@@ -8691,6 +8731,16 @@
    "changeable": 1
   },
   {
+   "key": "乱伦伊甸园TVBox插件",
+   "name": "乱伦伊甸园TVBox插件",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E4%B9%B1%E4%BC%A6%E4%BC%8A%E7%94%B8%E5%9B%ADTVBox%E6%8F%92%E4%BB%B6.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "云云",
    "name": "云云",
    "type": 3,
@@ -9005,6 +9055,16 @@
    "name": "光速影视",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%85%89%E9%80%9F%E5%BD%B1%E8%A7%86.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "免费短剧TVBox插件",
+   "name": "免费短剧TVBox插件",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%85%8D%E8%B4%B9%E7%9F%AD%E5%89%A7TVBox%E6%8F%92%E4%BB%B6.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -9471,6 +9531,16 @@
    "changeable": 1
   },
   {
+   "key": "合欢宗日记",
+   "name": "合欢宗日记",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%90%88%E6%AC%A2%E5%AE%97%E6%97%A5%E8%AE%B0.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "君念影院",
    "name": "君念影院",
    "type": 3,
@@ -9585,6 +9655,16 @@
    "name": "哈密瓜影院",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%93%88%E5%AF%86%E7%93%9C%E5%BD%B1%E9%99%A2.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "哔哩文库",
+   "name": "哔哩文库",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%93%94%E5%93%A9%E6%96%87%E5%BA%93.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -10415,6 +10495,16 @@
    "name": "少女破处",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%B0%91%E5%A5%B3%E7%A0%B4%E5%A4%84.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "少妇白洁",
+   "name": "少妇白洁",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%B0%91%E5%A6%87%E7%99%BD%E6%B4%81.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -11811,6 +11901,16 @@
    "changeable": 1
   },
   {
+   "key": "淫民星空TVBox插件",
+   "name": "淫民星空TVBox插件",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E6%B7%AB%E6%B0%91%E6%98%9F%E7%A9%BATVBox%E6%8F%92%E4%BB%B6.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "淫花宫omnibox移植版",
    "name": "淫花宫omnibox移植版",
    "type": 3,
@@ -11925,6 +12025,16 @@
    "name": "熊猫秒播",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%86%8A%E7%8C%AB%E7%A7%92%E6%92%AD.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "熟女老师",
+   "name": "熟女老师",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%86%9F%E5%A5%B3%E8%80%81%E5%B8%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -12095,6 +12205,16 @@
    "name": "片吧",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%89%87%E5%90%A7.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "片网TVBox插件",
+   "name": "片网TVBox插件",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%89%87%E7%BD%91TVBox%E6%8F%92%E4%BB%B6.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -12325,6 +12445,16 @@
    "name": "番茄视频-TVBox",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%95%AA%E8%8C%84%E8%A7%86%E9%A2%91-TVBox.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "疯狂的鸡巴",
+   "name": "疯狂的鸡巴",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%96%AF%E7%8B%82%E7%9A%84%E9%B8%A1%E5%B7%B4.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -12575,6 +12705,16 @@
    "name": "神秘影院",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%A5%9E%E7%A7%98%E5%BD%B1%E9%99%A2.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "神秘电影",
+   "name": "神秘电影",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
