@@ -4821,6 +4821,16 @@
    "changeable": 1
   },
   {
+   "key": "[追剧]初春吧(关梯)",
+   "name": "[追剧]初春吧(关梯)",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%5B%E8%BF%BD%E5%89%A7%5D%E5%88%9D%E6%98%A5%E5%90%A7%28%E5%85%B3%E6%A2%AF%29.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "[追剧]独播库",
    "name": "[追剧]独播库",
    "type": 3,

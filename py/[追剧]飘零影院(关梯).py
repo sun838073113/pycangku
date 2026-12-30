@@ -366,6 +366,42 @@ class Spider(_BaseSpider):
         return {"list": items, "page": 1, "pagecount": 1,
                 "limit": len(items), "total": len(items)}
 
+    def _meta(self, text):
+        plain = re.sub(r"<[^>]+>", " ", text or "")
+        plain = _html.unescape(plain).replace("\xa0", " ")
+        plain = re.sub(r"[ \t]+", " ", plain)
+
+        def grab(label, stops):
+            m = re.search(label + r"[:：]\s*(.+?)(?=" + stops + r"|$)",
+                          plain, re.S)
+            return m.group(1).strip(" \n") if m else ""
+
+        actor = grab("主演", r"导演[:：]|类型[:：]|更新[:：]|简介[:：]")
+        director = grab("导演", r"类型[:：]|地区[:：]|更新[:：]|简介[:：]")
+        area = grab("地区", r"年份[:：]|主演[:：]")
+        year = grab("年份", r"主演[:：]|时间[:：]|更新[:：]")
+        vtype = grab("类型", r"地区[:：]|主演[:：]")
+        content = ""
+        md = re.search(r'id="desc"[\s\S]*?<p[^>]*>([\s\S]*?)</p>',
+                       text or "")
+        if md:
+            content = re.sub(r"<[^>]+>", " ", md.group(1))
+        if not content.strip():
+            md = re.search(r'class="desc[^"]*"[^>]*>([\s\S]*?)</p>',
+                           text or "")
+            if md:
+                content = re.sub(r"<[^>]+>", " ", md.group(1))
+        content = _html.unescape(content).replace("\xa0", " ")
+        content = re.sub(r"\s+", " ", content).strip()
+        content = re.sub(r"^(剧情简介|简介)[:：]?\s*", "", content)
+        if len(content) > 80:
+            idx = content.find(content[:30], 30)
+            if idx > 0:
+                content = content[idx:].strip()
+        return {"vod_actor": actor[:200], "vod_director": director[:100],
+                "vod_area": area[:50], "vod_year": year[:10],
+                "type_name": vtype[:50], "vod_content": content[:2000]}
+
     def detailContent(self, ids, *args, **kwargs):
         vid = ids[0] if isinstance(ids, (list, tuple)) else ids
         m = re.search(r"(\d+)", str(vid))
@@ -402,7 +438,7 @@ class Spider(_BaseSpider):
             "vod_name": _html.unescape(mt.group(1)).strip() if mt else vid,
             "vod_pic": _html.unescape(mp.group(1)) if mp else "",
             "vod_remarks": "",
-            "vod_content": "",
+            **self._meta(text),
             "vod_play_from": "$$$".join(play_from),
             "vod_play_url": "$$$".join(play_url),
         }]}
