@@ -4251,6 +4251,16 @@
    "changeable": 1
   },
   {
+   "key": "[成人]98堂🔞",
+   "name": "[成人]98堂🔞",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%5B%E6%88%90%E4%BA%BA%5D98%E5%A0%82%F0%9F%94%9E.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "[成人直播]半糖直播",
    "name": "[成人直播]半糖直播",
    "type": 3,
@@ -13905,6 +13915,16 @@
    "name": "锦鲤短剧",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%94%A6%E9%B2%A4%E7%9F%AD%E5%89%A7.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "阅妹阁聚合-TVBox",
+   "name": "阅妹阁聚合-TVBox",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%98%85%E5%A6%B9%E9%98%81%E8%81%9A%E5%90%88-TVBox.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
