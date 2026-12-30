@@ -4831,16 +4831,6 @@
    "changeable": 1
   },
   {
-   "key": "[追剧]飘零影院(关梯)-647996150",
-   "name": "[追剧]飘零影院(关梯)-647996150",
-   "type": 3,
-   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%5B%E8%BF%BD%E5%89%A7%5D%E9%A3%98%E9%9B%B6%E5%BD%B1%E9%99%A2%28%E5%85%B3%E6%A2%AF%29-647996150.py",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1,
-   "changeable": 1
-  },
-  {
    "key": "[追剧]飘零影院(关梯)",
    "name": "[追剧]飘零影院(关梯)",
    "type": 3,
@@ -8265,16 +8255,6 @@
    "name": "youav",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/youav.py",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1,
-   "changeable": 1
-  },
-  {
-   "key": "youav3-647996148",
-   "name": "youav3-647996148",
-   "type": 3,
-   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/youav3-647996148.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,

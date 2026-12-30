@@ -2,22 +2,15 @@
 # 飘零影院 TVBox Spider
 # 作者：海豚佬
 """
-结构（2026-12-30 爸爸提供的 pl2019.com 首页/详情/分类/播放页源码实测，
-MacCMS stui 模板，免登录；本站挂 Cloudflare 人机验证，助手出口直连被拦，
-解析器已用源码样本离线验证，壳里请求能否过验证待真机确认）：
-- 一级分类：电影 dianying / 连续剧 lianxuju / 综艺 zongyi / 动漫 dongman /
-  私人影视 lunlipian / 短剧 duanju。电影二级：动作/喜剧/爱情/科幻/恐怖/
-  剧情/战争/纪录片；连续剧二级：国产/香港/台湾/日本/韩国/欧美/海外剧。
-- 列表 /list/<slug>-<area>-<by>-<class>--------<year>/（12 段，电影页实测
-  类型/地区/年份筛选），翻页 /pl/<slug>-<pg>/，每页 30 条，尾页给总页数。
-  热门排序 by=hits（首页「热门电影」链接实测）。
-- 卡片 stui-vodlist__thumb：title 标题、data-original 封面、pic-text 备注，
-  详情 /plvod/<id>/。
-- 详情选集按线路分块（无尽/红牛/八戒/鱼乐/爱看/闪电等，线路名取 h3），
-  播放 /pl2020/<id>-<sid>-<nid>/。
-- 播放页 player_aaaa encrypt=0，url 即 m3u8 直链（样本实测）；
-  encrypt 1/2 按 MacCMS 通例 unescape / base64+unescape 解。
-- 搜索 /search/-------------/?wd=<关键词>。
+按爸爸提供的 pl2019.com 首页/各分类/详情/播放页源码重写（2026-12-31）。
+MacCMS stui 模板，免登录；本站挂 Cloudflare 盾，壳里关 VPN 可用
+（爸爸真机确认），助手出口被拦，解析器用源码样本离线验证。
+- 一级：电影/连续剧/综艺/动漫/私人影视/短剧；电影、连续剧带二级；
+  各分类带类型（私人影视无）/地区/年份/时间·热门排序筛选。
+- 列表 /list/<slug>-<area>-<by>-<class>--------<year>/，翻页
+  /pl/<slug>-<pg>/，每页 30 条。卡片 stui-vodlist__thumb，详情 /plvod/<id>/。
+- 详情按线路分块选集 /pl2020/<id>-<sid>-<nid>/；播放页 player_aaaa
+  encrypt=0 直链 m3u8，1/2 按 MacCMS 通例解。搜索 /search/-------------/?wd=
 """
 import sys
 import re
@@ -67,24 +60,193 @@ class Spider(_BaseSpider):
         "Accept-Language": "zh-CN,zh;q=0.9",
         "Referer": "https://pl2019.com/",
     }
-    CLASSES = [("dianying", "电影"), ("lianxuju", "连续剧"),
-               ("zongyi", "综艺"), ("dongman", "动漫"),
-               ("lunlipian", "私人影视"), ("duanju", "短剧")]
+    CLASSES = [
+    [
+        "dianying",
+        "电影"
+    ],
+    [
+        "lianxuju",
+        "连续剧"
+    ],
+    [
+        "zongyi",
+        "综艺"
+    ],
+    [
+        "dongman",
+        "动漫"
+    ],
+    [
+        "lunlipian",
+        "私人影视"
+    ],
+    [
+        "duanju",
+        "短剧"
+    ]
+]
     SUBS = {
-        "dianying": [("dongzuopian", "动作片"), ("xijupian", "喜剧片"),
-                     ("aiqingpian", "爱情片"), ("kehuanpian", "科幻片"),
-                     ("kongbupian", "恐怖片"), ("juqingpian", "剧情片"),
-                     ("zhanzhengpian", "战争片"), ("jilupian", "纪录片")],
-        "lianxuju": [("guochanju", "国产剧"), ("xianggangiju", "香港剧"),
-                     ("taiwanju", "台湾剧"), ("renbenju", "日本剧"),
-                     ("hanguoju", "韩国剧"), ("oymeiju", "欧美剧"),
-                     ("haiwaiju", "海外剧")],
-    }
-    # 电影分类页实测的筛选值；其他分类未拿到样本，不硬套
-    MOVIE_CLASS = ("喜剧 爱情 恐怖 动作 科幻 剧情 战争 警匪 犯罪 动画 奇幻 "
-                   "武侠 冒险 枪战 悬疑 惊悚 经典 青春 文艺 微电影 古装 "
-                   "历史 运动 农村 儿童 网络电影").split()
-    MOVIE_AREA = "大陆 香港 台湾 美国 法国 英国 日本 韩国 德国 泰国 印度 其他".split()
+    "dianying": [
+        [
+            "dongzuopian",
+            "动作片"
+        ],
+        [
+            "xijupian",
+            "喜剧片"
+        ],
+        [
+            "aiqingpian",
+            "爱情片"
+        ],
+        [
+            "kehuanpian",
+            "科幻片"
+        ],
+        [
+            "kongbupian",
+            "恐怖片"
+        ],
+        [
+            "juqingpian",
+            "剧情片"
+        ],
+        [
+            "zhanzhengpian",
+            "战争片"
+        ],
+        [
+            "jilupian",
+            "纪录片"
+        ]
+    ],
+    "lianxuju": [
+        [
+            "guochanju",
+            "国产剧"
+        ],
+        [
+            "xianggangiju",
+            "香港剧"
+        ],
+        [
+            "taiwanju",
+            "台湾剧"
+        ],
+        [
+            "renbenju",
+            "日本剧"
+        ],
+        [
+            "hanguoju",
+            "韩国剧"
+        ],
+        [
+            "oymeiju",
+            "欧美剧"
+        ],
+        [
+            "haiwaiju",
+            "海外剧"
+        ]
+    ]
+}
+    CLASSF = {
+    "dianying": [
+        "喜剧",
+        "爱情",
+        "恐怖",
+        "动作",
+        "科幻",
+        "剧情",
+        "战争",
+        "警匪",
+        "犯罪",
+        "动画",
+        "奇幻",
+        "武侠",
+        "冒险",
+        "枪战",
+        "悬疑",
+        "惊悚",
+        "经典",
+        "青春",
+        "文艺",
+        "微电影",
+        "古装",
+        "历史",
+        "运动",
+        "农村",
+        "儿童",
+        "网络电影"
+    ],
+    "lianxuju": [
+        "古装",
+        "战争",
+        "青春偶像",
+        "喜剧",
+        "家庭",
+        "犯罪",
+        "动作",
+        "奇幻",
+        "剧情",
+        "历史",
+        "经典",
+        "乡村",
+        "情景",
+        "商战",
+        "网剧",
+        "其他"
+    ],
+    "zongyi": [
+        "选秀",
+        "情感",
+        "访谈",
+        "播报",
+        "旅游",
+        "音乐",
+        "美食",
+        "纪实",
+        "曲艺",
+        "生活",
+        "游戏互动",
+        "财经",
+        "求职"
+    ],
+    "dongman": [
+        "情感",
+        "科幻",
+        "热血",
+        "推理",
+        "搞笑",
+        "冒险",
+        "萝莉",
+        "校园",
+        "动作",
+        "机战",
+        "运动",
+        "战争",
+        "少年",
+        "少女",
+        "社会",
+        "原创",
+        "亲子",
+        "益智",
+        "励志",
+        "其他"
+    ],
+    "duanju": [
+        "女频恋爱",
+        "反转爽剧",
+        "脑洞悬疑",
+        "年代穿越",
+        "古装仙侠",
+        "现代都市",
+        "爽文短剧"
+    ]
+}
+    AREAF = "大陆 香港 台湾 美国 法国 英国 日本 韩国 德国 泰国 印度 其他".split()
     _sess = None
 
     def __init__(self, *args, **kwargs):
@@ -130,10 +292,8 @@ class Spider(_BaseSpider):
 
     def _items(self, text):
         out, seen = [], set()
-        for m in re.finditer(
-                r'<a class="stui-vodlist__thumb[^"]*" href="/plvod/(\d+)/"'
-                r' title="([^"]*)" data-original="([^"]*)"(.*?)</a>',
-                text or "", re.S):
+        for m in re.finditer(r'<a class="stui-vodlist__thumb[^"]*" href="/plvod/(\d+)/"'
+                r' title="([^"]*)" data-original="([^"]*)"(.*?)</a>', text or "", re.S):
             vid = m.group(1)
             if vid in seen:
                 continue
@@ -152,17 +312,15 @@ class Spider(_BaseSpider):
                          "value": [{"n": "全部", "v": ""}] +
                                   [{"n": n, "v": t}
                                    for t, n in self.SUBS[tid]]})
-        if tid == "dianying":
+        if tid in self.CLASSF:
             rows.append({"key": "class", "name": "类型",
-                         "value": _opts(self.MOVIE_CLASS)})
-            rows.append({"key": "area", "name": "地区",
-                         "value": _opts(self.MOVIE_AREA)})
-            rows.append({"key": "year", "name": "年份",
-                         "value": _opts([str(y)
-                                         for y in range(2026, 2015, -1)])})
-        rows.append({"key": "by", "name": "排序",
-                     "value": [{"n": "时间", "v": ""},
-                               {"n": "热门", "v": "hits"}]})
+                         "value": _opts(self.CLASSF[tid])})
+        rows.append({"key": "area", "name": "地区",
+                     "value": _opts(self.AREAF)})
+        rows.append({"key": "year", "name": "年份",
+                     "value": _opts([str(y)
+                                     for y in range(2026, 2015, -1)])})
+        rows.append({"key": "by", "name": "排序", "value": [{"n": "时间", "v": ""}, {"n": "热门", "v": "hits"}]})
         return rows
 
     def homeContent(self, filter=None, *args, **kwargs):
@@ -221,7 +379,6 @@ class Spider(_BaseSpider):
                        r'title="([^"]+)"', text) or \
             re.search(r"<title>《([^》]+)》", text)
         mp = re.search(r'data-original="([^"]+)"', text)
-        # 线路分块：h3 线路名 + stui-content__playlist 选集
         blocks = re.split(r'class="stui-pannel-box[^"]*playlist', text)[1:]
         play_from, play_url = [], []
         for block in blocks:
