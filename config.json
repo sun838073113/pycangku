@@ -14191,6 +14191,16 @@
    "changeable": 1
   },
   {
+   "key": "雪糕TV(关梯)_修复版",
+   "name": "雪糕TV(关梯)_修复版",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%9B%AA%E7%B3%95TV%28%E5%85%B3%E6%A2%AF%29_%E4%BF%AE%E5%A4%8D%E7%89%88.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "雪糕TV",
    "name": "雪糕TV",
    "type": 3,
