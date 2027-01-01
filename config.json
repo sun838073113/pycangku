@@ -4841,6 +4841,16 @@
    "changeable": 1
   },
   {
+   "key": "[追剧][伦理]海豚影院",
+   "name": "[追剧][伦理]海豚影院",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%5B%E8%BF%BD%E5%89%A7%5D%5B%E4%BC%A6%E7%90%86%5D%E6%B5%B7%E8%B1%9A%E5%BD%B1%E9%99%A2.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "[追剧]初春吧(关梯)",
    "name": "[追剧]初春吧(关梯)",
    "type": 3,
