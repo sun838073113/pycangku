@@ -12641,6 +12641,16 @@
    "changeable": 1
   },
   {
+   "key": "百万视频",
+   "name": "百万视频",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%99%BE%E4%B8%87%E8%A7%86%E9%A2%91.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "百花影院",
    "name": "百花影院",
    "type": 3,
