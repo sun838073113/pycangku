@@ -6851,6 +6851,16 @@
    "changeable": 1
   },
   {
+   "key": "okav (1)",
+   "name": "okav (1)",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/okav%20%281%29.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "oklivetv_spider",
    "name": "oklivetv_spider",
    "type": 3,
@@ -7585,6 +7595,16 @@
    "name": "tangxinVlogwangye2",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/tangxinVlogwangye2.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "tangxin_v1",
+   "name": "tangxin_v1",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/tangxin_v1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -10591,6 +10611,16 @@
    "changeable": 1
   },
   {
+   "key": "尤物百科_u5book",
+   "name": "尤物百科_u5book",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E5%B0%A4%E7%89%A9%E7%99%BE%E7%A7%91_u5book.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "山有木兮",
    "name": "山有木兮",
    "type": 3,
@@ -11051,6 +11081,16 @@
    "changeable": 1
   },
   {
+   "key": "捂奸道",
+   "name": "捂奸道",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E6%8D%82%E5%A5%B8%E9%81%93.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "换妻网",
    "name": "换妻网",
    "type": 3,
@@ -11501,6 +11541,16 @@
    "changeable": 1
   },
   {
+   "key": "果果视频",
+   "name": "果果视频",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E6%9E%9C%E6%9E%9C%E8%A7%86%E9%A2%91.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "枝枝影视",
    "name": "枝枝影视",
    "type": 3,
@@ -11625,6 +11675,16 @@
    "name": "梦醉春秋",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E6%A2%A6%E9%86%89%E6%98%A5%E7%A7%8B.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "椰子",
+   "name": "椰子",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E6%A4%B0%E5%AD%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -12811,6 +12871,16 @@
    "changeable": 1
   },
   {
+   "key": "禁漫天堂",
+   "name": "禁漫天堂",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%A6%81%E6%BC%AB%E5%A4%A9%E5%A0%82.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "禁片天堂",
    "name": "禁片天堂",
    "type": 3,
@@ -13035,6 +13105,16 @@
    "name": "红果短剧加了个排行榜",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%E5%8A%A0%E4%BA%86%E4%B8%AA%E6%8E%92%E8%A1%8C%E6%A6%9C.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "红桃视频",
+   "name": "红桃视频",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E7%BA%A2%E6%A1%83%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -13505,6 +13585,16 @@
    "name": "芒果",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E8%8A%92%E6%9E%9C.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "芒果TV",
+   "name": "芒果TV",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E8%8A%92%E6%9E%9CTV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -14565,6 +14655,16 @@
    "name": "魔法影视",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%AD%94%E6%B3%95%E5%BD%B1%E8%A7%86.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "鲍鱼影视165s43",
+   "name": "鲍鱼影视165s43",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%B2%8D%E9%B1%BC%E5%BD%B1%E8%A7%86165s43.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
