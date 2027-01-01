@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
-# 大马猴影视 - x-client播放线路修复版
+# 大马猴影视 - 按官网 JS 搜索/线路配置适配
 # 适配绿豆 TVBox / OK影视
 # 分类接口: /api.php/web/filter/vod?type_id=23/22/24/25&page=1&sort=hits
 # 详情接口: /api.php/web/vod/get_detail?vod_id=xxx
-# 聚合线路: /api.php/web/internal/search_aggregate?vod_id=xxx  优先提取 m3u8 直链
+# 聚合: 普通影片传 vod_id；站外影片传 name/year/type/douban_id 等（见接口说明）
 
 import sys
 sys.path.append('..')
 
 import json
+import base64
+import hashlib
 import re
-from urllib.parse import urlencode, quote
+import secrets
+import time
+from urllib.parse import urlencode, quote, urljoin
 from html.parser import HTMLParser
 from base.spider import Spider
 
@@ -87,10 +91,31 @@ class Spider(Spider):
             'x-platform': 'web',
             'x-requested-with': 'XMLHttpRequest',
         }
-        # 云朵站需要 web-sign；大马猴当前播放页 XHR 不需要。若 ext 显式提供则带上。
+        # 官网使用 x-aid/x-ave/x-time/x-nonc/x-sign；保留显式配置的 web-sign。
         if getattr(self, 'web_sign', ''):
             headers['web-sign'] = self.web_sign
         return headers
+
+    def _signature_headers(self):
+        """对应 index.js 的 ne/he、De/Ct/It 和 Axios 请求拦截器。"""
+        app_id = 'cde75dbd61ce274e07e8ce29'
+        finger = '505a0e62069a061e07698eb4b6327d88'
+        secret_key = '9b1fccddb6f8e1b385de7e6e736e050144a7f3a208130fff'
+        version = '1'
+        timestamp = str(time.time_ns() // 1_000_000)
+        nonce = secrets.token_hex(16)
+        plain = (
+            'finger=' + finger + '&id=' + app_id + '&nonce=' + nonce
+            + '&sk=' + secret_key + '&time=' + timestamp + '&v=' + version
+        )
+        return {
+            'X-Client': 'YOUR_PUBLIC_CLIENT_ID',
+            'x-aid': app_id,
+            'x-ave': version,
+            'x-time': timestamp,
+            'x-nonc': nonce,
+            'x-sign': hashlib.sha256(plain.encode('utf-8')).hexdigest().upper(),
+        }
 
     def _api_get(self, path, params=None, referer=''):
         self._ensure_ready()
@@ -98,10 +123,10 @@ class Spider(Spider):
         qs = urlencode(params, doseq=True)
         url = self.host + path + (('?' + qs) if qs else '')
         try:
-            r = self.fetch(url, headers=self._headers(referer), timeout=12)
-            text = getattr(r, 'text', '') or getattr(r, 'content', b'')
-            if isinstance(text, bytes):
-                text = text.decode('utf-8', errors='ignore')
+            headers = self._headers(referer)
+            headers.update(self._signature_headers())
+            # 使用壳提供的网络请求，沿用运行环境的系统网络及代理设置。
+            text = self.fetch(url, headers=headers, timeout=12).text
             if not text:
                 return {}
             return json.loads(text)
@@ -275,141 +300,200 @@ class Spider(Spider):
             'total': total
         }
 
+    def _pack(self, prefix, value):
+        data = json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        return prefix + base64.urlsafe_b64encode(data).decode('ascii').rstrip('=')
+
+    def _unpack(self, prefix, value):
+        data = str(value)[len(prefix):]
+        return json.loads(base64.urlsafe_b64decode(data + '=' * (-len(data) % 4)))
+
+    def _external_params(self, item):
+        # SearchPage.w / PlayPage.ur：这是站外匹配参数，不是 keyword/vod_name。
+        params = {
+            'name': item.get('vod_name'),
+            'year': item.get('vod_year'),
+            'type': item.get('standard_category') or item.get('vod_class'),
+            'douban_id': item.get('vod_douban_id'),
+            'external_site_key': item.get('external_site_key') or item.get('site_key'),
+            'external_vod_id': item.get('external_vod_id') or item.get('vod_id'),
+            'external_play_from': item.get('external_play_from') or item.get('vod_play_from'),
+        }
+        # JS String(array) 使用逗号连接；不能把 Python 列表 repr 送给接口。
+        params = {k: ','.join(str(x) for x in v) if isinstance(v, list) else v
+                  for k, v in params.items()}
+        return {k: str(v).strip() for k, v in params.items() if v is not None and str(v).strip()}
+
     def searchContent(self, key, quick, pg='1'):
         self._ensure_ready()
         wd = str(key or '').strip()
-        page = str(pg or '1')
+        page = max(1, int(pg or 1))
+        empty = {'list': [], 'page': page, 'pagecount': page, 'limit': 15, 'total': 0}
         if not wd:
-            return {'list': [], 'page': int(page)}
-
-        # 真实网页搜索接口（其余候选接口均 404/无效）
-        paths = [
-            ('/api.php/web/search/index', {'wd': wd, 'page': page}),
-        ]
-        for path, params in paths:
-            j = self._api_get(path, params, self.host + '/search?keyword=' + quote(wd))
-            videos = self._vod_list(j)
-            if videos:
-                return {'list': videos, 'page': int(page)}
-        return {'list': [], 'page': int(page)}
+            return empty
+        referer = self.host + '/search?' + urlencode({'q': wd})
+        j = self._api_get('/api.php/web/search/index', {
+            'wd': wd, 'page': page, 'limit': 15
+        }, referer)
+        videos = self._vod_list(j) if j.get('code') == 200 else []
+        if videos:
+            total = int(j.get('total') or len(videos))
+            limit = int(j.get('limit') or 15)
+            more = j.get('hasMore', len(videos) >= limit)
+            return {'list': videos, 'page': page, 'limit': limit, 'total': total,
+                    'pagecount': max(page + int(bool(more)), (total + limit - 1) // limit)}
+        # 建议搜索和站外搜索无分页：只在第一页无结果时使用，防止后续页重复。
+        if page != 1:
+            return empty
+        j = self._api_get('/api.php/web/search/suggest', {'keyword': wd}, referer)
+        items = j.get('data') if j.get('code') == 200 else []
+        videos = self._vod_list([
+            {'vod_id': item.get('id'), 'vod_name': item.get('name'),
+             'vod_remarks': item.get('remarks'), 'vod_year': item.get('year')}
+            for item in items if isinstance(item, dict)
+        ]) if isinstance(items, list) else []
+        if videos:
+            return {'list': videos, 'page': 1, 'pagecount': 1,
+                    'limit': len(videos), 'total': len(videos)}
+        j = self._api_get('/api.php/web/external_search/search', {'keyword': wd},
+                          referer + '&scope=outer')
+        items = j.get('data') if j.get('code') == 200 else []
+        out, seen = [], set()
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict) or not str(item.get('vod_name') or '').strip():
+                continue
+            # 站外 vod_id 可能为 0，也不能送入本地 get_detail。自包含 ID 支持壳重启。
+            external_id = self._pack('dmh-external:', item)
+            video = self._vod_item(dict(item, vod_id=external_id))
+            if video and external_id not in seen:
+                seen.add(external_id)
+                out.append(video)
+        return {'list': out, 'page': 1, 'pagecount': 1,
+                'limit': len(out) or 15, 'total': len(out)}
 
     def _first_detail(self, ids):
         vid = str(ids[0] if isinstance(ids, list) else ids)
         j = self._api_get('/api.php/web/vod/get_detail', {'vod_id': vid}, self.host + '/play/' + vid)
-        arr = self._as_list(j)
-        return (arr[0] if arr else {}), j
+        arr = j.get('data') if j.get('code') == 200 else []
+        return (arr[0] if isinstance(arr, list) and arr else {}), j
 
-    def _aggregate_sources(self, vid):
-        # 真实播放页会请求这个聚合接口，里面有很多站外直链 m3u8。必须使用 /play/vid referer 和 x-client。
-        paths = [
-            '/api.php/web/internal/search_aggregate',
-            '/api.php/web/search_aggregate',
-        ]
-        for path in paths:
-            j = self._api_get(path, {'vod_id': str(vid)}, self.host + '/play/' + str(vid))
-            arr = self._as_list(j)
-            if arr:
-                return arr
-        return []
+    def _aggregate_sources(self, vid='', params=None):
+        # PlayPage.In：只能二选一，禁止混传 vod_id 与站外匹配参数。
+        query = {'vod_id': str(vid)} if vid and str(vid) != '0' else dict(params or {})
+        if not query:
+            return []
+        j = self._api_get('/api.php/web/internal/search_aggregate', query,
+                          self.host + '/play/' + (str(vid) if vid else 'external'))
+        data = j.get('data') if j.get('code') == 200 else []
+        return data if isinstance(data, list) else []
 
-    def _line_rank(self, src):
-        name = str(src.get('site_name') or src.get('external_display_name') or src.get('vod_play_from') or '').lower()
-        from_code = str(src.get('vod_play_from') or src.get('external_play_from') or '').lower()
-        url = str(src.get('vod_play_url') or '')
-        # 只要线路里已经是 m3u8/mp4，就按直链线路优先；decode_status 不再作为过滤条件。
-        if re.search(r'\.(m3u8|mp4|flv)(\?|#|$|\s)', url, re.I):
-            if '暴风' in name or 'bfzy' in from_code:
-                return 1
-            if '爱坤' in name or 'ikm3u8' in from_code:
-                return 2
-            if '极速' in name or 'jsm3u8' in from_code:
-                return 3
-            if '如意' in name or 'rym3u8' in from_code:
-                return 4
-            if '量子' in name or 'lzm3u8' in from_code:
-                return 5
-            return 10
-        if int(src.get('decode_status') or 0) == 0:
-            return 50
-        return 99
+    def _play_page(self, vid, detail):
+        if not str(vid).startswith('dmh-external:'):
+            return self.host + '/play/' + quote(str(vid), safe='')
+        params = self._external_params(detail)
+        names = {'name': 'name', 'year': 'year', 'type': 'type', 'douban_id': 'doubanId',
+                 'external_site_key': 'externalSiteKey', 'external_vod_id': 'externalVodId',
+                 'external_play_from': 'externalPlayFrom'}
+        # PlayPage 支持字面值 external，无需猜测 externalVideoId 模块编码。
+        return self.host + '/play/external?' + urlencode({names[k]: v for k, v in params.items()})
 
-    def _build_sources(self, vid, detail):
-        sources = []
-        seen = set()
+    def _build_sources(self, vid, detail, raw=None):
+        sources, seen = [], set()
+        external = str(vid).startswith('dmh-external:')
+        page_url = self._play_page(vid, detail)
 
-        def add_source(name, play_url):
-            name = self._clean_text(name or '')
-            play_url = str(play_url or '').strip()
-            if not name or not play_url:
+        def add_source(source_key, name, play_from, playlist, config, default_order, site_key=''):
+            if not isinstance(config, dict) or str(config.get('decode_mode') or '').strip().lower() not in ('client', 'server'):
                 return
-            key = name + '|' + play_url[:80]
-            if key in seen:
+            status = str(config.get('decode_status', '')).strip()
+            if status not in ('0', '1', '2'):
+                status = '1' if re.search(r'_(qq|qiyi|youku|mgtv|bilibili)$', site_key, re.I) else '0'
+            if status == '2' or source_key in seen:
                 return
-            seen.add(key)
-            sources.append((name, play_url))
-
-        # 1. 优先用真实聚合接口，它返回的是可直接播放的 m3u8 线路。
-        #    这类线路比 get_detail 里的 JD/腾讯编码线路更适合 TVBox。
-        agg = self._aggregate_sources(vid)
-        if agg:
-            agg = sorted(agg, key=self._line_rank)
-            for src in agg:
-                play_url = str(src.get('vod_play_url') or '').strip()
-                if not play_url:
+            # 聚合行本身含整份选集，逐集仅保存播放器实际使用的配置，避免重复膨胀。
+            player_config = {k: config[k] for k in (
+                'after_parse_status', 'after_parse_features',
+                'after_parse_user_agent', 'after_parse_headers') if k in config}
+            episodes = []
+            for number, entry in enumerate(str(playlist or '').split('#'), 1):
+                title, sep, url = entry.partition('$')
+                if not sep or not title.strip() or not url.strip():
                     continue
-                # 只优先加入直链线路，避免详情页无播放器或线路过多卡死。
-                if not re.search(r'\.(m3u8|mp4|flv)(\?|#|$|\s)', play_url, re.I):
-                    continue
-                line_name = (
-                    src.get('site_name')
-                    or src.get('external_display_name')
-                    or src.get('external_play_from')
-                    or src.get('vod_play_from')
-                    or '线路'
-                )
-                add_source(line_name, play_url)
-                if len(sources) >= 4:
-                    break
+                # TVBox 的 #/$/$$$ 分隔符不能出现在播放参数里。
+                context = {'url': url.strip(), 'play_from': play_from, 'status': status,
+                           'config': player_config, 'page': page_url, 'source': source_key,
+                           'episode': number}
+                title = re.sub(r'[$#]', ' ', self._clean_text(title))
+                episodes.append(title + '$' + self._pack('dmh-play:', context))
+            if episodes:
+                seen.add(source_key)
+                try:
+                    order = int(config.get('sort', default_order))
+                except (TypeError, ValueError):
+                    order = default_order
+                name = re.sub(r'[$#]', ' ', self._clean_text(name))
+                sources.append((order, name, '#'.join(episodes)))
 
-        # 2. 兜底：从 get_detail 里只提取含 m3u8/mp4 的线路，过滤 JD/QQ 这类需二次解析的超长线路。
-        pf = str(detail.get('vod_play_from') or '')
-        pu = str(detail.get('vod_play_url') or '')
-        if pf and pu and len(sources) < 2:
-            froms = pf.split('$$$')
-            urls = pu.split('$$$')
-            for idx, f in enumerate(froms):
-                u = urls[idx] if idx < len(urls) else ''
-                if not f or not u:
-                    continue
-                if not re.search(r'\.(m3u8|mp4|flv)(\?|#|$|\s)', u, re.I):
-                    continue
-                add_source(f, u)
-                if len(sources) >= 4:
-                    break
+        if not external:
+            players = (raw or {}).get('vodplayer')
+            configs = {str(c.get('from') or '').strip().lower(): c
+                       for c in (players if isinstance(players, list) else []) if isinstance(c, dict)}
+            froms = str(detail.get('vod_play_from') or '').split('$$$')
+            urls = str(detail.get('vod_play_url') or '').split('$$$')
+            if len(froms) == len(urls):
+                for index, (play_from, playlist) in enumerate(zip(froms, urls)):
+                    play_from = play_from.strip()
+                    config = configs.get(play_from.lower(), {})
+                    platforms = config.get('display_platforms')
+                    if not isinstance(platforms, list) or 'web' not in [str(x).strip().lower() for x in platforms]:
+                        continue
+                    add_source(play_from, config.get('show') or play_from,
+                               play_from, playlist, config, index)
 
-        # 3. 最后兜底：如果完全没有直链，再少量加入解析线路。
-        if not sources and pf and pu:
-            froms = pf.split('$$$')
-            urls = pu.split('$$$')
-            for idx, f in enumerate(froms[:3]):
-                u = urls[idx] if idx < len(urls) else ''
-                add_source(f, u)
-
-        return sources
+        agg = self._aggregate_sources(params=self._external_params(detail)) if external else self._aggregate_sources(vid)
+        matched_by_name = False
+        if not agg and not external and detail.get('vod_name'):
+            # 本地 ID 聚合为空时，使用 JS 已支持的站外名称匹配模式。
+            params = self._external_params(detail)
+            params = {k: v for k, v in params.items() if not k.startswith('external_')}
+            agg = self._aggregate_sources(params=params)
+            matched_by_name = True
+        for index, src in enumerate(agg):
+            if not isinstance(src, dict):
+                continue
+            site_key = str(src.get('site_key') or '').strip()
+            play_from = str(src.get('vod_play_from') or site_key).strip()
+            if not play_from:
+                continue
+            # 名称匹配聚合的线路要使用站外页面，避免官网再次按无结果的本地 ID 查询。
+            previous_page = page_url
+            if matched_by_name:
+                external_item = {k: v for k, v in detail.items()
+                                 if k not in ('vod_id', 'vod_play_from') and not k.startswith('external_')}
+                external_item.update({k: v for k, v in {
+                    'external_site_key': site_key,
+                    'external_vod_id': src.get('external_vod_id') or src.get('vod_id'),
+                    'external_play_from': play_from}.items() if v})
+                page_url = self._play_page('dmh-external:', external_item)
+            add_source(site_key or play_from, src.get('site_name') or play_from,
+                       play_from, src.get('vod_play_url'), src, 1000 + index, site_key)
+            page_url = previous_page
+        return [(name, playlist) for _, name, playlist in sorted(sources, key=lambda x: x[0])]
 
     def detailContent(self, ids):
         self._ensure_ready()
         if not ids:
             return {'list': []}
-        vid = str(ids[0])
-        detail, raw = self._first_detail([vid])
-
-        if not detail:
-            agg = self._aggregate_sources(vid)
-            if agg:
-                detail = agg[0]
-            else:
+        vid = str(ids[0] if isinstance(ids, list) else ids)
+        if vid.startswith('dmh-external:'):
+            try:
+                detail, raw = self._unpack('dmh-external:', vid), {}
+            except (ValueError, TypeError):
                 return {'list': []}
+        else:
+            detail, raw = self._first_detail([vid])
+        if not detail:
+            return {'list': []}
 
         area = detail.get('vod_area', '')
         cls = detail.get('vod_class', '')
@@ -418,7 +502,7 @@ class Spider(Spider):
         if isinstance(cls, list):
             cls = ','.join([str(x) for x in cls if x])
 
-        sources = self._build_sources(vid, detail)
+        sources = self._build_sources(vid, detail, raw)
         vod = {
             'vod_id': vid,
             'vod_name': self._clean_text(detail.get('vod_name') or ''),
@@ -438,52 +522,39 @@ class Spider(Spider):
     def playerContent(self, flag, id, vipFlags):
         self._ensure_ready()
         url = str(id or '').strip()
+        context = {}
+        if url.startswith('dmh-play:'):
+            try:
+                context = self._unpack('dmh-play:', url)
+                url = context['url']
+            except (ValueError, TypeError, KeyError):
+                return {'parse': 0, 'url': ''}
         if not url:
             return {'parse': 0, 'url': ''}
-
-        # 直链直接播放
-        if url.startswith('http') and self.isVideoFormat(url):
-            return {
-                'parse': 0,
-                'jx': 0,
-                'url': url,
-                'header': {
-                    'User-Agent': 'Mozilla/5.0',
-                    'Referer': self.host + '/'
-                }
-            }
-
-        # 官方站外编码线路尝试用 decode 接口解析
-        decode_candidates = [
-            ('/api.php/web/decode/url', {'url': url}),
-            ('/api.php/web/decode/url', {'play_url': url}),
-            ('/api.php/web/decode/url', {'vod_url': url}),
-        ]
-        for path, params in decode_candidates:
-            j = self._api_get(path, params, self.host + '/play')
-            data = j.get('data') if isinstance(j, dict) else None
-            final_url = ''
-            headers = {}
-            if isinstance(data, str):
-                final_url = data
-            elif isinstance(data, dict):
-                final_url = data.get('url') or data.get('play_url') or data.get('playUrl') or data.get('video') or ''
-                headers = data.get('header') or data.get('headers') or {}
-            elif isinstance(j, dict):
-                final_url = j.get('url') or j.get('play_url') or ''
-                headers = j.get('header') or j.get('headers') or {}
-
-            if final_url:
-                return {
-                    'parse': 0 if self.isVideoFormat(final_url) else 1,
-                    'jx': 0 if self.isVideoFormat(final_url) else 1,
-                    'url': final_url,
-                    'header': headers or {'User-Agent': 'Mozilla/5.0', 'Referer': self.host + '/'}
-                }
-
-        # 腾讯/优酷/爱奇艺等网页地址交给壳解析
-        if re.search(r'(v\.qq\.com|youku\.com|iqiyi\.com|mgtv\.com|bilibili\.com)', url, re.I):
-            return {'parse': 1, 'jx': 1, 'url': url}
-
-        # 其它未知地址也交给壳解析
-        return {'parse': 1, 'jx': 1, 'url': url}
+        headers = {'User-Agent': 'Mozilla/5.0', 'Referer': self.host + '/'}
+        # PlayPage.$n/Ut：dmh1. 无论状态如何都必须解码；状态 1 同样必须解码。
+        if url.startswith('dmh1.') or context.get('status') == '1':
+            # 响应由独立 WASM 的 parse_decode_response 处理，JS 未包含其格式。
+            # 使用官网同一线路/集数入口执行官方 Protobuf + WASM 解码。
+            page = context.get('page')
+            if page:
+                page += '#' + urlencode({'sid': context['source'], 'nid': context['episode']})
+                return {'parse': 1, 'jx': 0, 'url': page, 'header': headers}
+            return {'parse': 0, 'url': '', 'msg': '缺少官方解码所需的线路及集数信息'}
+        config = context.get('config') or {}
+        # PlayPage.Mn/Rn：仅状态开启、有 UA/headers 配置、且特征匹配时走站内代理。
+        features = [s.strip().lower() for s in re.split(r'[,，;；\n\r]+',
+                    str(config.get('after_parse_features') or '')) if s.strip()]
+        has_headers = bool(str(config.get('after_parse_user_agent') or '').strip()
+                           or str(config.get('after_parse_headers') or '').strip())
+        if (str(config.get('after_parse_status')) == '1' and has_headers
+                and (not features or any(s in url.lower() for s in features))):
+            url = self.host + '/api.php/proxy/media?' + urlencode({
+                'vodFrom': context['play_from'], 'url': url})
+        elif context and not url.startswith(('http://', 'https://', '/')):
+            return {'parse': 0, 'url': '', 'msg': '线路未返回可播放地址'}
+        url = urljoin(self.host + '/', url)
+        # status=0 是官网认定的媒体地址，不以扩展名判断（支持无后缀地址）。
+        direct = bool(context) or self.isVideoFormat(url) or '/api.php/proxy/media?' in url
+        return {'parse': 0 if direct else 1, 'jx': 0,
+                'url': url, 'header': headers}
