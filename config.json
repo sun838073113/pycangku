@@ -2061,6 +2061,16 @@
    "changeable": 1
   },
   {
+   "key": "MoYuBox直播",
+   "name": "MoYuBox直播",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/MoYuBox%E7%9B%B4%E6%92%AD.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "NETFAPX",
    "name": "NETFAPX",
    "type": 3,
@@ -13565,6 +13575,16 @@
    "name": "草莓影视",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E8%8D%89%E8%8E%93%E5%BD%B1%E8%A7%86.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "草莓视频",
+   "name": "草莓视频",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E8%8D%89%E8%8E%93%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,

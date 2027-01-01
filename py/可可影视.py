@@ -20,6 +20,8 @@ class Spider(Spider):
     def __init__(self):
         super().__init__()
         self.site = 'https://103.51.147.112:51120'
+        # 修复：图片 CDN 改为与 1.py 一致的正确域名
+        self.imgCdn = 'https://vres.esadj.com'
         self.session = requests.Session()
         self.session.headers.update({
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -46,6 +48,21 @@ class Spider(Spider):
 
     def manualVideoCheck(self):
         pass
+
+    # 新增：统一图片清洗方法，逻辑与 1.py 完全一致
+    def _get_clean_pic(self, item):
+        pic = ''
+        imgs = item.find('img')
+        for j in range(len(imgs)):
+            img = imgs.eq(j)
+            # 修复：增加 src 回退，避免只有 src 没有 data-original 时取不到图
+            src = img.attr('data-original') or img.attr('src') or ''
+            if src and 'placeholder' not in src and 'logo_placeholder' not in src:
+                pic = src
+                break
+        if pic and pic.startswith('/'):
+            pic = self.imgCdn + pic
+        return pic
 
     def homeContent(self, filter):
         result = {'class': [], 'filters': {}, 'list': [], 'parse': 0, 'jx': 0}
@@ -82,17 +99,8 @@ class Spider(Spider):
                         title = t
                         break
 
-                # 图片
-                pic = ''
-                imgs = item.find('img')
-                for j in range(len(imgs)):
-                    img = imgs.eq(j)
-                    src = img.attr('data-original') or ''
-                    if src and 'placeholder' not in src and 'logo_placeholder' not in src:
-                        pic = src
-                        break
-                if pic and pic.startswith('/'):
-                    pic = 'https://vres.zyxpedu.com' + pic
+                # 修复：使用统一的图片获取方法
+                pic = self._get_clean_pic(item)
 
                 # 备注
                 note = ''
@@ -136,17 +144,8 @@ class Spider(Spider):
                         title = t
                         break
 
-                # 图片
-                pic = ''
-                imgs = item.find('img')
-                for j in range(len(imgs)):
-                    img = imgs.eq(j)
-                    src = img.attr('data-original') or ''
-                    if src and 'placeholder' not in src and 'logo_placeholder' not in src:
-                        pic = src
-                        break
-                if pic and pic.startswith('/'):
-                    pic = 'https://vres.zyxpedu.com' + pic
+                # 修复：使用统一的图片获取方法
+                pic = self._get_clean_pic(item)
 
                 # 备注
                 note = ''
@@ -196,7 +195,8 @@ class Spider(Spider):
             if og_img:
                 pic = og_img.group(1)
                 if pic.startswith('/'):
-                    pic = 'https://vres.zyxpedu.com' + pic
+                    # 修复：使用正确的 CDN
+                    pic = self.imgCdn + pic
 
             # 简介：从meta description提取
             desc = ''
@@ -277,19 +277,19 @@ class Spider(Spider):
             r.encoding = 'utf-8'
 
             video_url = ''
-
+            
             patterns = [
                 r'src:\s*["\']([^"\']+\.(m3u8|mp4)[^"\']*)["\']',
                 r'"url"\s*:\s*"([^"]+\.(m3u8|mp4)[^"]*)"',
                 r"url\s*:\s*'([^']+\.(m3u8|mp4)[^']*)'",
             ]
-
+            
             for pat in patterns:
                 m = re.search(pat, r.text, re.DOTALL)
                 if m:
                     video_url = m.group(1)
                     break
-
+            
             if not video_url:
                 all_urls = re.findall(r'https?://[^\s"\'<>]+\.(m3u8|mp4)[^\s"\'<>]*', r.text)
                 if all_urls:
@@ -338,7 +338,7 @@ class Spider(Spider):
             r.encoding = 'utf-8'
             t_match = re.search(r'name="t" value="([^"]+)"', r.text)
             t = t_match.group(1) if t_match else ''
-
+            
             if t:
                 url = f'{self.site}/search?k={quote(key)}&t={quote(t)}'
                 if page > 1:
@@ -365,17 +365,8 @@ class Spider(Spider):
                         title = img.attr('alt') or img.attr('title') or ''
                         title = title.strip()
 
-                # 图片
-                pic = ''
-                imgs = item.find('img')
-                for j in range(len(imgs)):
-                    img = imgs.eq(j)
-                    src = img.attr('data-original') or img.attr('src') or ''
-                    if src and 'placeholder' not in src and 'logo_placeholder' not in src:
-                        pic = src
-                        break
-                if pic and pic.startswith('/'):
-                    pic = 'https://vres.zyxpedu.com' + pic
+                # 修复：使用统一的图片获取方法
+                pic = self._get_clean_pic(item)
 
                 if title:
                     result['list'].append({
@@ -406,84 +397,3 @@ class Spider(Spider):
         if m:
             return m.group(1)
         return ''
-
-# ====兼容增强层(自动注入)====
-def _zx():
- C=globals().get('Spider')
- if not isinstance(C,type):return
- def _o(u):
-  try:
-   from urllib.parse import urlsplit
-   s=urlsplit(u) if isinstance(u,str) and '://' in u else None
-   return s.scheme+'://'+s.netloc+'/' if s and s.netloc else ''
-  except Exception:return ''
- def _h(m,u):
-  b=''
-  for k in('base','host','baseUrl','hostUrl','domain','siteUrl','url'):
-   v=getattr(m,k,None)
-   if isinstance(v,str) and v.startswith('http'):b=v;break
-  d={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36'}
-  r=b or _o(u)
-  if r:d['Referer']=r
-  return d
- P=getattr(C,'playerContent',None)
- if callable(P) and not getattr(P,'_zx',0):
-  def playerContent(self,flag,id,vipFlags=None):
-   r=None
-   for a in((flag,id,vipFlags),(flag,id),(flag,)):
-    try:
-     r=P(self,*a);break
-    except TypeError:continue
-    except Exception:break
-   if not isinstance(r,dict):r={}
-   u=r.get('url') or r.get('playUrl') or ''
-   if not u and isinstance(id,str):
-    t=id.split('$')[-1].strip()
-    if t[:4].lower()=='http' or t[:6].lower()=='ftp://':u=t
-   hd=r.get('header')
-   if not isinstance(hd,dict):hd=r.get('headers') if isinstance(r.get('headers'),dict) else {}
-   hd=dict(hd or {})
-   lo=set(str(k).lower() for k in hd)
-   df=_h(self,u)
-   if 'user-agent' not in lo:hd['User-Agent']=df['User-Agent']
-   if 'referer' not in lo and df.get('Referer'):hd['Referer']=df['Referer']
-   o={'parse':int(r.get('parse') or 0),'playUrl':r.get('playUrl') or '','url':u,'header':hd}
-   for k,v in r.items():
-    if k not in o:o[k]=v
-   return o
-  playerContent._zx=1
-  C.playerContent=playerContent
- def g(n,e):
-  F=getattr(C,n,None)
-  if not callable(F) or getattr(F,'_zx',0):return
-  def w(self,*a,**k):
-   try:
-    r=F(self,*a,**k)
-    return r if isinstance(r,(dict,list)) else e()
-   except TypeError:
-    try:
-     r=F(self,*a)
-     return r if isinstance(r,(dict,list)) else e()
-    except Exception:return e()
-   except Exception:return e()
-  w._zx=1
-  setattr(C,n,w)
- g('homeContent',lambda:{'class':[]})
- g('categoryContent',lambda:{'list':[],'page':1,'pagecount':1,'limit':20,'total':0})
- g('detailContent',lambda:{'list':[]})
- g('searchContent',lambda:{'list':[]})
- I=getattr(C,'init',None)
- if callable(I) and not getattr(I,'_zx',0):
-  def init(self,*a,**k):
-   try:
-    r=I(self,*a,**k)
-   except TypeError:
-    try:r=I(self)
-    except TypeError:r=None
-   return r if r is not None else self
-  init._zx=1
-  C.init=init
-try:
- _zx()
-except Exception:pass
-# ====增强层结束====
