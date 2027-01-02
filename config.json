@@ -151,6 +151,86 @@
    "changeable": 1
   },
   {
+   "key": "(直播)Chaturbate",
+   "name": "(直播)Chaturbate",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29Chaturbate.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)GoXXXCams",
+   "name": "(直播)GoXXXCams",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29GoXXXCams.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)MyFreeCams",
+   "name": "(直播)MyFreeCams",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29MyFreeCams.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)PandaLive",
+   "name": "(直播)PandaLive",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29PandaLive.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)Stripchat",
+   "name": "(直播)Stripchat",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29Stripchat.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)anacams",
+   "name": "(直播)anacams",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29anacams.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)camversity",
+   "name": "(直播)camversity",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29camversity.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "(直播)fikfapcams",
+   "name": "(直播)fikfapcams",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%28%E7%9B%B4%E6%92%AD%29fikfapcams.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
    "key": "02[瑟]_黄果剧场",
    "name": "02[瑟]_黄果剧场",
    "type": 3,
@@ -1325,6 +1405,16 @@
    "name": "AVxingqiu",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/AVxingqiu.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "AV星球-不用挂梯版 PY",
+   "name": "AV星球-不用挂梯版 PY",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/AV%E6%98%9F%E7%90%83-%E4%B8%8D%E7%94%A8%E6%8C%82%E6%A2%AF%E7%89%88%20PY.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
@@ -14565,6 +14655,16 @@
    "name": "饭搭子影视",
    "type": 3,
    "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%A5%AD%E6%90%AD%E5%AD%90%E5%BD%B1%E8%A7%86.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "馒头聚合tv4",
+   "name": "馒头聚合tv4",
+   "type": 3,
+   "api": "https://raw.githubusercontent.com/sun838073113/pycangku/main/py/%E9%A6%92%E5%A4%B4%E8%81%9A%E5%90%88tv4.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
